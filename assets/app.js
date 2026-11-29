@@ -720,10 +720,10 @@
     var box = document.getElementById('rank-live'); if (!box) return;
     document.querySelectorAll('[data-rank-period]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rank-period') === rankPeriod); });
     box.innerHTML = '<div class="data-empty" style="padding:30px 16px">加载中…</div>';
-    if (!window.LHAuth) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; return; }
+    if (!window.LHAuth) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">本期暂无盈利用户，下一位可能就是你</div>'; return; }
     var path = '/api/leaderboard?limit=50&period=' + encodeURIComponent(rankPeriod) + '&range=' + encodeURIComponent(rankPeriod);
     window.LHAuth.api(path).then(function (res) {
-      var rows = (res && (res.leaderboard || res.rows)) || [];
+      var rows = (res && (res.items || res.leaderboard || res.rows)) || [];
       var list = rows.map(function (r) {
         var name = String(r.username || (r.user && r.user.username) || r.email || '玩家');
         var profit = Number(r.profit != null ? r.profit : r.net) || 0;
@@ -731,15 +731,15 @@
         var hasStreak = r.streak != null || r.winStreak != null || r.bestStreak != null;
         var best = Number(r.bestWin != null ? r.bestWin : (r.best_win != null ? r.best_win : (r.maxWin || 0))) || 0;
         var streak = Number(r.streak != null ? r.streak : (r.winStreak != null ? r.winStreak : (r.bestStreak || 0))) || 0;
-        return { name: name, profit: profit, best: best, streak: streak, hasBest: hasBest, hasStreak: hasStreak, avatar: r.avatar || r.avatar_url };
-      }).filter(function (r) { return r.profit > 0; }).sort(function (a, b) { return b.profit - a.profit; }).slice(0, 20);
-      if (!list.length) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; return; }
+        return { name: name, masked: r.usernameMasked || maskName(name), profit: profit, best: best, streak: streak, hasBest: hasBest, hasStreak: hasStreak, avatar: r.avatar || r.avatar_url };
+      }).filter(function (r) { return r.profit > 0 && !/^qa_/i.test(r.name); }).sort(function (a, b) { return b.profit - a.profit; }).slice(0, 20);
+      if (!list.length) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">本期暂无盈利用户，下一位可能就是你</div>'; return; }
       box.innerHTML = list.map(function (r, i) {
         return '<div class="rank-row rank-profit"><span class="rank-no">' + (i + 1) + '</span>' +
-          '<div class="rank-info"><b>' + esc(maskName(r.name)) + '</b><span>最高单注 <em>' + (r.hasBest && r.best > 0 ? fmtPoints(r.best) : '—') + '</em> · 连中 <em>' + (r.hasStreak ? r.streak : '—') + '</em> 次</span></div>' +
+          '<div class="rank-info"><b>' + esc(r.masked) + '</b><span>最高单注 <em>' + (r.hasBest && r.best > 0 ? fmtPoints(r.best) : '—') + '</em> · 连中 <em>' + (r.hasStreak ? r.streak : '—') + '</em> 次</span></div>' +
           '<div class="rank-val"><b>+' + fmtPoints(r.profit) + '</b><span>盈利</span></div></div>';
       }).join('');
-    }).catch(function () { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; });
+    }).catch(function () { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">本期暂无盈利用户，下一位可能就是你</div>'; });
   }
   function rankPageLegacy() {
     var top = RANKS.slice(0, 3);
