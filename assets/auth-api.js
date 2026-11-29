@@ -1,13 +1,14 @@
 /* 彩票大厅 · 新后端账号 API（Phase 1，2026-11-28）
  * 替代 Appwrite Account：注册 / 登录 / me / 本地 token。
- * 后端：https://198.13.51.135.sslip.io（CORS: *，HTTPS）
+ * 后端：https://789012.com（主）/ https://198.13.51.135.sslip.io（兼容回退，CORS: *，HTTPS）
  * 约定：register → 201 {ok,user}；login → 200 {ok,token,user}；me → 200 {ok,user}
  *      user = {id,username,email,balance,created_at}
  */
 (function () {
   'use strict';
   var CFG = window.LH_AUTH || {};
-  var BASE = String(CFG.base || 'https://198.13.51.135.sslip.io').replace(/\/+$/, '');
+  var BASE = String(CFG.base || 'https://789012.com').replace(/\/+$/, '');
+  var LEGACY_BASE = String(CFG.legacyBase || 'https://198.13.51.135.sslip.io').replace(/\/+$/, '');
   var TOKEN_KEY = 'lh-auth-token-v1';
 
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
@@ -36,6 +37,17 @@
     return e;
   }
 
+  async function rawFetch(path, opts) {
+    var lastErr = null;
+    var bases = [BASE];
+    if (LEGACY_BASE && LEGACY_BASE !== BASE) bases.push(LEGACY_BASE);
+    for (var i = 0; i < bases.length; i++) {
+      try { return await fetch(bases[i] + path, opts); }
+      catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('NETWORK');
+  }
+
   async function request(path, opts) {
     opts = opts || {};
     var headers = { 'Content-Type': 'application/json' };
@@ -43,7 +55,7 @@
     if (t) headers.Authorization = 'Bearer ' + t;
     var res;
     try {
-      res = await fetch(BASE + path, {
+      res = await rawFetch(path, {
         method: opts.method || 'GET',
         headers: headers,
         body: opts.body == null ? undefined : JSON.stringify(opts.body)
@@ -72,6 +84,8 @@
 
   window.LHAuth = {
     base: BASE,
+    legacyBase: LEGACY_BASE,
+    fetchApi: rawFetch,
     getToken: getToken,
     setToken: setToken,
     clear: clear,

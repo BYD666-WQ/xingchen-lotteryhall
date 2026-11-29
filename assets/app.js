@@ -277,7 +277,7 @@
     if (!window.LHAuth) { BOOT.loading = false; return; }
     BOOT.loading = true;
     var attempt = function (n) {
-      fetch(window.LHAuth.base + '/api/bootstrap', { cache: 'no-store' }).then(function (r) {
+      window.LHAuth.fetchApi('/api/bootstrap', { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('BOOTSTRAP_' + r.status);
         return r.json();
       }).then(function (j) {
@@ -848,7 +848,7 @@
       var blob = await compressAvatar(file);
       var fd = new FormData(); fd.append('avatar', blob, 'avatar.jpg');
       var token = localStorage.getItem('lh-auth-token-v1');
-      var res = await fetch(window.LHAuth.base + '/api/me/avatar', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd });
+      var res = await window.LHAuth.fetchApi('/api/me/avatar', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd });
       var data = {}; try { data = await res.json(); } catch (e0) {}
       if (!res.ok) { var err = new Error('HTTP'); err.status = res.status; err.code = String(data && data.error || ''); throw err; }
       var url = (data && (data.avatar || data.url)) || (data && data.user && (data.user.avatar || data.user.avatar_url)) || '';
