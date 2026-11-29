@@ -1889,3 +1889,21 @@ body.dark-theme .rule-item2 h3,body.dark-theme .rule-item2 p b{color:#fff}
 .bsk-card i{display:block;width:34px;height:34px;border-radius:50%;background:#eee;margin-bottom:8px;}
 .bsk-card b{display:block;height:10px;width:60%;background:#eee;border-radius:2px;margin-bottom:6px;}
 .bsk-card em{display:block;height:8px;width:40%;background:#f2f2f2;border-radius:2px;}
+
+/* 盈利榜 */
+.rank-tabs{display:flex;gap:8px;padding:12px 16px 4px;background:#fff}
+.rank-tabs button{flex:1;height:36px;border:1px solid #eee;border-radius:4px;background:#fff;color:#333;font-size:14px;font-weight:600}
+.rank-tabs button.on{background:#EC2829;border-color:#EC2829;color:#fff}
+.rank-row.rank-profit{align-items:center;padding:12px 16px;gap:8px}
+.rank-profit .rank-info{min-width:0;flex:1}
+.rank-profit .rank-info b{display:block;font-size:15px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-profit .rank-info span{display:block;font-size:11px;color:#999;margin-top:2px}
+.rank-profit .rank-info em{font-style:normal;color:#555}
+.rank-profit .rank-val{flex:0 0 auto;text-align:right;min-width:82px}
+.rank-profit .rank-val b{display:block;font-size:16px;font-weight:800;color:#EC2829;line-height:1.2}
+.rank-profit .rank-val span{display:block;font-size:10px;color:#999;margin-top:2px}
+body.dark-theme .rank-tabs{background:#151515}
+body.dark-theme .rank-tabs button{background:#222;border-color:#333;color:#ddd}
+body.dark-theme .rank-tabs button.on{background:#EC2829;border-color:#EC2829;color:#fff}
+body.dark-theme .rank-profit .rank-info b{color:#fff}
+body.dark-theme .rank-profit .rank-info span{color:#999}

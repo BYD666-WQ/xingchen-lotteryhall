@@ -702,27 +702,42 @@
       '<div class="trend-panel"><div class="trend-head"><b>近 12 期波色分布</b><span>共 ' + total + ' 个号码</span></div><div class="bars">' + bars + '</div><div class="num-grid">' + cells + '</div><div class="legend"><span><i style="background:#DC3C41"></i>近 12 期出现</span><span><i style="background:#eee"></i>未出现</span></div></div>' +
       '<div class="more-row"><button class="btn btn-ghost" type="button" data-demo="完整走势为演示入口">查看完整走势</button></div><div class="mini-note">走势基于主站近 12 期真实开奖号码计算。</div>';
   }
+  var rankPeriod = 'day';
   function rankPage() {
-    return catTabs('rank') + '<div class="page-head"><div><div class="page-kicker">LEADERBOARD</div><h1 class="page-title">高手排行</h1><div class="page-sub">实时统计 · 结算注单</div></div><span class="demo-pill">LIVE</span></div>' +
+    return catTabs('rank') + '<div class="page-head"><div><div class="page-kicker">LEADERBOARD</div><h1 class="page-title">盈利榜</h1><div class="page-sub">按累计盈利排序 · 仅正盈利</div></div><span class="demo-pill">LIVE</span></div>' +
+      '<div class="rank-tabs"><button type="button" data-rank-period="day" class="on">日榜</button><button type="button" data-rank-period="week">周榜</button><button type="button" data-rank-period="all">总榜</button></div>' +
       '<div id="rank-live" class="rank-list"><div class="data-empty" style="padding:30px 16px">加载中…</div></div>' +
-      '<div class="mini-note">真实统计：结算单数 / 胜场 / 命中率 / 盈亏。</div>';
+      '<div class="mini-note">盈利 = 累计派彩 − 投注额；仅展示盈利大于 0 的用户。昵称已脱敏。</div>';
   }
-  function loadRankLive() {
+  function maskName(raw) {
+    var s = String(raw || '玩家');
+    if (s.length <= 2) return s.slice(0, 1) + '***';
+    if (s.length <= 4) return s.slice(0, 2) + '***';
+    return s.slice(0, 4) + '***';
+  }
+  function loadRankLive(period) {
+    if (period) rankPeriod = period;
     var box = document.getElementById('rank-live'); if (!box) return;
+    document.querySelectorAll('[data-rank-period]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rank-period') === rankPeriod); });
     box.innerHTML = '<div class="data-empty" style="padding:30px 16px">加载中…</div>';
-    if (!window.LHAuth) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无数据</div>'; return; }
-    window.LHAuth.leaderboard(20).then(function (res) {
-      var rows = (res && res.leaderboard) || [];
-      if (!rows.length) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无数据</div>'; return; }
-      box.innerHTML = rows.slice(0, 20).map(function (r, i) {
-        var rawName = String(r.username || (r.user && r.user.username) || r.email || '玩家');
-        var name = esc(rawName);
-        var settled = Number(r.settled) || 0, wins = Number(r.wins) || 0, net = Number(r.net) || 0;
-        var rateTxt = settled ? (Math.round(wins / settled * 1000) / 10).toFixed(1) + '%' : '—';
-        var netTxt = (net > 0 ? '+' : '') + fmtPoints(net);
-        return '<div class="rank-row"><span class="rank-no">' + (i + 1) + '</span>' + avatarHtml({ username: rawName, avatar: r.avatar || r.avatar_url }) + '<div class="rank-info"><b>' + name + '</b><span>结算 ' + settled + ' · 胜 ' + wins + '</span></div><div class="rank-val"><b>' + rateTxt + '</b><span>盈亏 ' + netTxt + '</span></div></div>';
+    if (!window.LHAuth) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; return; }
+    var path = '/api/leaderboard?limit=50&period=' + encodeURIComponent(rankPeriod) + '&range=' + encodeURIComponent(rankPeriod);
+    window.LHAuth.api(path).then(function (res) {
+      var rows = (res && (res.leaderboard || res.rows)) || [];
+      var list = rows.map(function (r) {
+        var name = String(r.username || (r.user && r.user.username) || r.email || '玩家');
+        var profit = Number(r.profit != null ? r.profit : r.net) || 0;
+        var best = Number(r.bestWin != null ? r.bestWin : (r.best_win != null ? r.best_win : (r.maxWin || 0))) || 0;
+        var streak = Number(r.streak != null ? r.streak : (r.winStreak != null ? r.winStreak : (r.bestStreak || 0))) || 0;
+        return { name: name, profit: profit, best: best, streak: streak, avatar: r.avatar || r.avatar_url };
+      }).filter(function (r) { return r.profit > 0; }).sort(function (a, b) { return b.profit - a.profit; }).slice(0, 20);
+      if (!list.length) { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; return; }
+      box.innerHTML = list.map(function (r, i) {
+        return '<div class="rank-row rank-profit"><span class="rank-no">' + (i + 1) + '</span>' +
+          '<div class="rank-info"><b>' + esc(maskName(r.name)) + '</b><span>最高单注 <em>' + (r.best > 0 ? fmtPoints(r.best) : '—') + '</em> · 连中 <em>' + r.streak + '</em> 次</span></div>' +
+          '<div class="rank-val"><b>+' + fmtPoints(r.profit) + '</b><span>盈利</span></div></div>';
       }).join('');
-    }).catch(function () { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无数据</div>'; });
+    }).catch(function () { box.innerHTML = '<div class="data-empty" style="padding:30px 16px">暂无盈利数据</div>'; });
   }
   function rankPageLegacy() {
     var top = RANKS.slice(0, 3);
@@ -2834,6 +2849,8 @@
       showToast('已退出登录');
       return;
     }
+    var rp = e.target.closest('[data-rank-period]');
+    if (rp) { e.preventDefault(); loadRankLive(rp.getAttribute('data-rank-period')); return; }
     var hg = e.target.closest('[data-history-game]'); if (hg) { historyGame = hg.getAttribute('data-history-game'); render(); return; }
     var dot = e.target.closest('[data-slide]'); if (dot) { var i = parseInt(dot.getAttribute('data-slide'), 10); var slides = $$('#hallBanner .slide'), dots = $$('#hallBanner .dots button'); slides.forEach(function (s, j) { s.classList.toggle('on', j === i); }); dots.forEach(function (d, j) { d.classList.toggle('on', j === i); }); bannerIndex = i; return; }
     var bc = e.target.closest('[data-bet-cat]');
