@@ -1907,3 +1907,8 @@ body.dark-theme .rank-tabs button{background:#222;border-color:#333;color:#ddd}
 body.dark-theme .rank-tabs button.on{background:#EC2829;border-color:#EC2829;color:#fff}
 body.dark-theme .rank-profit .rank-info b{color:#fff}
 body.dark-theme .rank-profit .rank-info span{color:#999}
+
+/* 六合彩开奖号码：正码 6 个 + 特码，+ 号留间距并弱化 */
+.hh-plus{flex:0 0 14px;width:14px;text-align:center;color:#999;font-size:16px;font-weight:600;line-height:1}
+.ball.plus{width:12px !important;margin:0 1px;color:#999 !important}
+.detail-balls .ball.plus{width:14px !important}

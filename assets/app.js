@@ -2016,7 +2016,8 @@
       var nums = (h.nums || []).map(function (x) { return parseInt(x.c || x, 10); });
       var cells = '';
       if (mode === 'num') {
-        nums.forEach(function (v) {
+        nums.forEach(function (v, vi) {
+          if (!racing && nums.length === 7 && vi === 6) cells += '<span class="hh-plus">+</span>';
           var c = racing ? (RACING_COLORS[pad(v)] || '#999') : (colorOf(v) === '红' ? '#E23A3A' : (colorOf(v) === '蓝' ? '#1F6FEB' : '#1FA85C'));
           cells += '<span class="hh-ball" style="background:' + c + '">' + pad(v) + '</span>';
         });
