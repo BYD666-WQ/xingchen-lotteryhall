@@ -138,7 +138,9 @@
     var d = (cfg && cfg.drawTimes && cfg.drawTimes[key]) || {};
     var def = key === 'hk' ? { time: '21:30', days: [2,4,6] } : (key === 'newmo' ? { time: '21:30', days: [0,1,2,3,4,5,6] } : { time: '21:34', days: [0,1,2,3,4,5,6] });
     var parts = String(d.time || def.time).split(':');
-    return { time: String(d.time || def.time), hour: parseInt(parts[0], 10) || 0, minute: parseInt(parts[1], 10) || 0, days: (d.days && d.days.length ? d.days : def.days).map(Number) };
+    var days = (d.days && d.days.length ? d.days : def.days).map(Number);
+    if (key === 'hk' && days.length === 1 && days[0] === 0) days = [2,4,6];
+    return { time: String(d.time || def.time), hour: parseInt(parts[0], 10) || 0, minute: parseInt(parts[1], 10) || 0, days: days };
   }
   function nextDrawAt(game, now) {
     if (!game) return null;
@@ -1235,7 +1237,9 @@
     var d = (cfg && cfg.drawTimes && cfg.drawTimes[key]) || {};
     var def = key === 'hk' ? { time: '21:30', days: [2,4,6] } : (key === 'newmo' ? { time: '21:30', days: [0,1,2,3,4,5,6] } : { time: '21:34', days: [0,1,2,3,4,5,6] });
     var parts = String(d.time || def.time).split(':');
-    return { time: String(d.time || def.time), hour: parseInt(parts[0], 10) || 0, minute: parseInt(parts[1], 10) || 0, days: (d.days && d.days.length ? d.days : def.days).map(Number) };
+    var days = (d.days && d.days.length ? d.days : def.days).map(Number);
+    if (key === 'hk' && days.length === 1 && days[0] === 0) days = [2,4,6];
+    return { time: String(d.time || def.time), hour: parseInt(parts[0], 10) || 0, minute: parseInt(parts[1], 10) || 0, days: days };
   }
   function nextDrawAt(game, now) {
     if (!game) return null;
