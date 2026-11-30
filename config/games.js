@@ -30,7 +30,7 @@ window.LH_GAMES = [
   { id:'fast-txffc', name:'腾讯分分彩', provider:'快开', enabled:true, mock:true, period:'1分钟', periodSec:60, icon:'分', color:'#687bd0', drawKey:'mock', racing:true },
   { id:'newhk', name:'新香港', provider:'主站', enabled:true, dataSource:'manual-draw.json', icon:'新', color:'#e6a62f', drawKey:'newhk', desc:'每日 21:34 · 主站新香港', hideZodiac:true, specialOdds:47.3 },
   { id:'newmo', name:'新澳', provider:'主站', enabled:true, dataSource:'draw.json#Macau', icon:'澳', color:'#3d8ed0', drawKey:'newmo', desc:'每日 21:30 · 主站新澳', hideZodiac:true, specialOdds:47.3, zodiacOdds:48.8 },
-  { id:'hk', name:'香港', provider:'主站', enabled:true, dataSource:'draw.json#HongKong', icon:'香', color:'#d94b62', drawKey:'hk', desc:'周日 21:30 · 主站香港', specialOdds:47.3 },
+  { id:'hk', name:'香港', provider:'主站', enabled:true, dataSource:'draw.json#HongKong', icon:'香', color:'#d94b62', drawKey:'hk', desc:'周二/四/六 21:30 · 主站香港', specialOdds:47.3 },
   { id:'fast-race-1', name:'1分钟赛车', provider:'快开', enabled:true, mock:true, period:'1分钟', periodSec:60, icon:'1', color:'#4d8fd8', drawKey:'mock' , racing:true },
   { id:'fast-race-2', name:'2分钟赛车', provider:'快开', enabled:true, mock:true, period:'2分钟', periodSec:120, icon:'2', color:'#5a7bd4', drawKey:'mock' , racing:true },
   { id:'fast-race-5', name:'5分钟赛车', provider:'快开', enabled:true, mock:true, period:'5分钟', periodSec:300, icon:'5', color:'#687bd0', drawKey:'mock' , racing:true },
