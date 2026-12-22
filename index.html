@@ -8,6 +8,7 @@
 <title>彩票大厅 · 演示站点</title>
 <link rel="icon" href="assets/favicon.svg?v=202611301550" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=202611301550">
+<link rel="stylesheet" href="assets/lobby.css?v=backup1">
 </head>
 <body>
 
@@ -67,6 +68,7 @@
 <script defer src="assets/auth-api.js?v=202611301550"></script>
 <script defer src="assets/app.js?v=202612212125"></script>
 <style id="bottom-5">.bottomtab.bottomtab{grid-template-columns:repeat(5,minmax(0,1fr)) !important;}.float-sign.float-sign{right:0 !important;width:calc(min(100vw,500px)/5) !important;}</style>
+<script defer src="assets/lobby.js?v=backup1"></script>
 <style>html[data-portal] .pv-dock{transition:translate .28s cubic-bezier(.2,.7,.25,1),opacity .24s!important;translate:0 0;will-change:translate}
 html[data-portal].dock-away .pv-dock{translate:0 calc(105% + env(safe-area-inset-bottom))!important;opacity:0!important;pointer-events:none}
 .pv-dock a{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px!important}
@@ -209,7 +211,7 @@ function stack(offset=0,n=5){
  const j=(k+offset+Number(id))%ads.length
  const [num,end,brand,short,a,b,palette]=ads[j]
  const mode=layouts[j],label=tagline[j]
- const url='<span class="ad-url"><b>'+num+'</b>'+end+'<small>.com</small></span>'
+ const url='<span class="ad-url"><b>'+num+'</b>'+end+'<small>'+(num==='126'?' 直达':'.com')+'</small></span>'
  const title='<strong>'+brand+'</strong>',tag='<span class="ad-tag">'+label+'</span>'
  const info='<span class="ad-swap"><i>'+a+'</i><i>'+b+'</i></span>'
  const sig='<span class="ad-sig" aria-hidden="true">'+['✦','◆','★','✧','◈','✦'][j]+'</span>'
@@ -222,9 +224,9 @@ function stack(offset=0,n=5){
  url+'<div>'+tag+title+'</div>'
  ]
  const link=create('a','ad-strip layout-'+mode+' '+palette,layoutsHTML[mode])
- link.href='https://'+num+end+'.com/'
+ link.href=num==='126'?'https://11666611.com/126621/':'https://'+num+end+'.com/'
  link.rel='noopener sponsored'
- link.setAttribute('aria-label','广告 · '+brand+' '+num+end+'.com')
+ link.setAttribute('aria-label','广告 · '+brand+' '+(num==='126'?'11666611.com/126621/':num+end+'.com'))
  link.style.setProperty('--beat',(-j*.8)+'s')
  list.append(link)
  }
